@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Página Inicial</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #f5f7fa;
+    --card: #ffffff;
+    --text: #1a1a2e;
+    --muted: #6b7280;
+    --accent: #4f46e5;
+    --accent-hover: #4338ca;
+    --border: #e5e7eb;
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+  }
+  [data-theme="dark"] {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --accent: #6366f1;
+    --accent-hover: #818cf8;
+    --border: #334155;
+    --success: #34d399;
+    --danger: #f87171;
+    --warning: #fbbf24;
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    line-height: 1.5;
+    transition: background 0.3s, color 0.3s;
+  }
+  .container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  h1 { font-size: 1.5rem; font-weight: 700; }
+  .theme-toggle {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 8px 16px;
+    border-radius: 20px;
+    cursor: pointer;
+    font-size: 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+  }
+  .theme-toggle:hover { border-color: var(--accent); }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.1); }
+  .card h2 {
+    font-size: 1.1rem;
+    margin-bottom: 16px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  /* Busca */
+  .search-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .search-box input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font-size: 1rem;
+  }
+  .search-box input:focus { outline: none; border-color: var(--accent); }
+  .search-box button {
+    padding: 10px 18px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .search-box button:hover { background: var(--accent-hover); }
+  /* Atalhos */
+  .shortcuts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 12px;
+  }
+  .shortcut {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding: 16px 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    text-decoration: none;
+    color: var(--text);
+    font-size: 0.85rem;
+    transition: all 0.2s;
+  }
+  .shortcut:hover { background: var(--accent); color: white; border-color: var(--accent); }
+  .shortcut-icon { font-size: 1.5rem; }
+  /* Relógio */
+  .clock { font-size: 3rem; font-weight: 700; margin-bottom: 8px; font-variant-numeric: tabular-nums; }
+  .date { font-size: 1rem; color: var(--muted); }
+  /* Tarefas */
+  .todo-input {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .todo-input input {
+    flex: 1;
+    padding: 10px 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+  }
+  .todo-input input:focus { outline: none; border-color: var(--accent); }
+  .todo-input button {
+    padding: 10px 16px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .todo-input button:hover { background: var(--accent-hover); }
+  .todo-list { list-style: none; max-height: 200px; overflow-y: auto; }
+  .todo-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.9rem;
+  }
+  .todo-item:last-child { border-bottom: none; }
+  .todo-item input[type="checkbox"] { accent-color: var(--accent); }
+  .todo-item.completed label { color: var(--muted); text-decoration: line-through; }
+  .todo-delete {
+    background: none;
+    border: none;
+    color: var(--danger);
+    cursor: pointer;
+    font-size: 0.8rem;
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+  .todo-item:hover .todo-delete { opacity: 1; }
+  /* Anotações */
+  .notes-textarea {
+    width: 100%;
+    min-height: 120px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.95rem;
+    resize: vertical;
+  }
+  .notes-textarea:focus { outline: none; border-color: var(--accent); }
+  .notes-save {
+    margin-top: 12px;
+    padding: 10px 18px;
+    background: var(--accent);
+    color: white;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    font-weight: 600;
+    width: 100%;
+  }
+  .notes-save:hover { background: var(--accent-hover); }
+  /* Clima */
+  .weather {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .weather-icon { font-size: 2rem; }
+  .weather-info { flex: 1; }
+  .weather-temp { font-size: 1.5rem; font-weight: 700; }
+  .weather-city { font-size: 0.9rem; color: var(--muted); }
+  .weather-loading { color: var(--muted); font-style: italic; }
+  /* Citação */
+  .quote { font-style: italic; font-size: 1.1rem; line-height: 1.6; margin-bottom: 12px; }
+  .quote-author { font-size: 0.85rem; color: var(--muted); text-align: right; }
+  /* Rodapé */
+  footer {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.85rem;
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<header>
+  <h1>🏠 Minha Página Inicial</h1>
+  <button class="theme-toggle" id="themeToggle" aria-label="Alternar tema">
+    <span id="themeIcon">🌙</span> Modo escuro
+  </button>
+</header>
+
+<div class="container">
+  <div class="grid">
+    <!-- Relógio e data -->
+    <div class="card">
+      <h2>🕐 Agora</h2>
+      <div class="clock" id="clock">--:--</div>
+      <div class="date" id="date">-- --</div>
+    </div>
+
+    <!-- Busca -->
+    <div class="card">
+      <h2>🔍 Buscar</h2>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="Pesquisar...">
+        <button id="searchBtn">Ir</button>
+      </div>
+      <div style="font-size: 0.85rem; color: var(--muted);">
+        Pressione Enter para buscar
+      </div>
+    </div>
+
+    <!-- Atalhos rápidos -->
+    <div class="card" style="grid-column: 1 / -1;">
+      <h2>⚡ Atalhos rápidos</h2>
+      <div class="shortcuts" id="shortcuts">
+        <!-- Preenchido por JS -->
+      </div>
+    </div>
+
+    <!-- Lista de tarefas -->
+    <div class="card">
+      <h2>✅ Minhas tarefas</h2>
+      <div class="todo-input">
+        <input type="text" id="todoInput" placeholder="Nova tarefa...">
+        <button id="todoAdd">Adicionar</button>
+      </div>
+      <ul class="todo-list" id="todoList">
+        <!-- Preenchido por JS -->
+      </ul>
+    </div>
+
+    <!-- Anotações -->
+    <div class="card">
+      <h2>📝 Anotações rápidas</h2>
+      <textarea class="notes-textarea" id="notesInput" placeholder="Escreva algo aqui..."></textarea>
+      <button class="notes-save" id="notesSave">Salvar anotação</button>
+    </div>
+
+    <!-- Clima -->
+    <div class="card">
+      <h2>🌤️ Clima</h2>
+      <div class="weather" id="weather">
+        <span class="weather-icon">☁️</span>
+        <div class="weather-info">
+          <div class="weather-temp" id="weatherTemp">--°</div>
+          <div class="weather-city" id="weatherCity">Carregando...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Citação motivadora -->
+    <div class="card">
+      <h2>💭 Inspiração do dia</h2>
+      <div class="quote" id="quote">"Carregando inspiração..."</div>
+      <div class="quote-author" id="quoteAuthor">--</div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Minha Página Inicial &middot; Criada para uso pessoal
+</footer>
+
+<script>
+  // Tema
+  const themeToggle = document.getElementById('themeToggle');
+  const themeIcon = document.getElementById('themeIcon');
+  const html = document.documentElement;
+
+  const savedTheme = localStorage.getItem('theme');
+  if (savedTheme === 'dark') {
+    html.setAttribute('data-theme', 'dark');
+    themeIcon.textContent = '☀️';
+    themeToggle.textContent = 'Modo claro';
+  }
+
+  themeToggle.addEventListener('click', () => {
+    const isDark = html.getAttribute('data-theme') === 'dark';
+    if (isDark) {
+      html.removeAttribute('data-theme');
+      themeIcon.textContent = '🌙';
+      themeToggle.textContent = 'Modo escuro';
+      localStorage.setItem('theme', 'light');
+    } else {
+      html.setAttribute('data-theme', 'dark');
+      themeIcon.textContent = '☀️';
+      themeToggle.textContent = 'Modo claro';
+      localStorage.setItem('theme', 'dark');
+    }
+  });
+
+  // Relógio
+  function atualizarRelogio() {
+    const agora = new Date();
+    const horas = agora.getHours().toString().padStart(2, '0');
+    const minutos = agora.getMinutes().toString().padStart(2, '0');
+    document.getElementById('clock').textContent = `${horas}:${minutos}`;
+
+    const opcoes = { weekday: 'long', day: 'numeric', month: 'long' };
+    document.getElementById('date').textContent = agora.toLocaleDateString('pt-BR', opcoes);
+  }
+  setInterval(atualizarRelogio, 1000);
+  atualizarRelogio();
+
+  // Busca
+  const searchInput = document.getElementById('searchInput');
+  const searchBtn = document.getElementById('searchBtn');
+
+  function buscar() {
+    const termo = searchInput.value.trim();
+    if (termo) {
+      window.location.href = 'https://www.google.com/search?q=' + encodeURIComponent(termo);
+    }
+  }
+
+  searchBtn.addEventListener('click', buscar);
+  searchInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') buscar();
+  });
+
+  // Atalhos rápidos
+  const atalhos = [
+    { nome: 'Doceria Lumi', url: 'http://127.0.0.1:8097/', icone: '🧁' },
+    { nome: 'Ateliê Aurora', url: 'https://darkphanton0.github.io/agendamento-online/', icone: '💅' },
+    { nome: 'GitHub', url: 'https://github.com/darkphanton0', icone: '🐙' },
+    { nome: 'YouTube', url: 'https://youtube.com', icone: '▶️' },
+    { nome: 'Google', url: 'https://google.com', icone: '🔍' },
+    { nome: 'WhatsApp Web', url: 'https://web.whatsapp.com', icone: '💬' },
+  ];
+
+  const shortcutsContainer = document.getElementById('shortcuts');
+  atalhos.forEach(a => {
+    const el = document.createElement('a');
+    el.href = a.url;
+    el.className = 'shortcut';
+    el.target = '_blank';
+    el.innerHTML = `<span class="shortcut-icon">${a.icone}</span><span>${a.nome}</span>`;
+    shortcutsContainer.appendChild(el);
+  });
+
+  // Lista de tarefas
+  const todoInput = document.getElementById('todoInput');
+  const todoAdd = document.getElementById('todoAdd');
+  const todoList = document.getElementById('todoList');
+
+  let tarefas = JSON.parse(localStorage.getItem('tarefas') || '[]');
+
+  function renderTarefas() {
+    todoList.innerHTML = '';
+    tarefas.forEach((t, i) => {
+      const li = document.createElement('li');
+      li.className = 'todo-item' + (t.concluida ? ' completed' : '');
+      li.innerHTML = `
+        <input type="checkbox" ${t.concluida ? 'checked' : ''} onchange="toggleTodo(${i})">
+        <label>${t.texto}</label>
+        <button class="todo-delete" onclick="removerTodo(${i)}">×</button>
+      `;
+      todoList.appendChild(li);
+    });
+  }
+
+  window.toggleTodo = (i) => {
+    tarefas[i].concluida = !tarefas[i].concluida;
+    salvarTarefas();
+    renderTarefas();
+  };
+
+  window.removerTodo = (i) => {
+    tarefas.splice(i, 1);
+    salvarTarefas();
+    renderTarefas();
+  };
+
+  function salvarTarefas() {
+    localStorage.setItem('tarefas', JSON.stringify(tarefas));
+  }
+
+  todoAdd.addEventListener('click', () => {
+    const texto = todoInput.value.trim();
+    if (texto) {
+      tarefas.push({ texto, concluida: false });
+      salvarTarefas();
+      renderTarefas();
+      todoInput.value = '';
+    }
+  });
+
+  todoInput.addEventListener('keypress', (e) => {
+    if (e.key === 'Enter') todoAdd.click();
+  });
+
+  renderTarefas();
+
+  // Anotações
+  const notesInput = document.getElementById('notesInput');
+  const notesSave = document.getElementById('notesSave');
+
+  const savedNotes = localStorage.getItem('notas');
+  if (savedNotes) notesInput.value = savedNotes;
+
+  notesSave.addEventListener('click', () => {
+    localStorage.setItem('notas', notesInput.value);
+    notesSave.textContent = 'Salvo!';
+    setTimeout(() => { notesSave.textContent = 'Salvar anotação'; }, 1500);
+  });
+
+  // Clima (Open-Meteo, sem chave de API)
+  async function carregarClima() {
+    try {
+      const resposta = await fetch('https://geocoding-api.open-meteo.com/v1/search?name=Sao%20Paulo&count=1&language=pt&country=BR');
+      const dados = await resposta.json();
+      if (!dados.results || !dados.results.length) throw new Error('Cidade não encontrada');
+
+      const { latitude, longitude, name } = dados.results[0];
+
+      const resposta2 = await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&timezone=America/Sao_Paulo`);
+      const dadosClima = await resposta2.json();
+      const temp = dadosClima.current.temperature_2m;
+      const codigo = dadosClima.current.weather_code;
+
+      document.getElementById('weatherTemp').textContent = Math.round(temp) + '°';
+      document.getElementById('weatherCity').textContent = name;
+      document.getElementById('weatherIcon').textContent = iconeClima(codigo);
+    } catch (erro) {
+      document.getElementById('weatherCity').textContent = 'Não foi possível carregar';
+      document.getElementById('weatherTemp').textContent = '--°';
+    }
+  }
+
+  function iconeClima(codigo) {
+    const map = {
+      0: '☀️', 1: '🌤️', 2: '⛅', 3: '☁️',
+      45: '🌫️', 48: '🌫️',
+      51: '🌦️', 53: '🌧️', 55: '🌧️',
+      61: '🌧️', 63: '🌧️', 65: '🌧️',
+      71: '🌨️', 73: '🌨️', 75: '🌨️',
+      80: '🌦️', 81: '🌧️', 82: '🌧️',
+      95: '⛈️', 96: '⛈️', 99: '⛈️',
+    };
+    return map[codigo] || '☁️';
+  }
+
+  carregarClima();
+
+  // Citações motivadoras
+  const citacoes = [
+    { texto: "O segredo de avançar é começar.", autor: "Mark Twain" },
+    { texto: "Não espere por oportunidades. Crie-as.", autor: "Desconhecido" },
+    { texto: "Faça hoje o que outros não querem, e amanhã você terá o que outros não terão.", autor: "Desconhecido" },
+    { texto: "O único lugar onde o sucesso vem antes do trabalho é no dicionário.", autor: "Vidal Sassoon" },
+    { texto: "Não olhe para o relógio; faça o que ele faz. Continue.", autor: "Sam Levenson" },
+    { texto: "Acredite que você é capaz e já estará no caminho.", autor: "Theodore Roosevelt" },
+  ];
+
+  const citacao = citacoes[Math.floor(Math.random() * citacoes.length)];
+  document.getElementById('quote').textContent = '« ' + citacao.texto + ' »';
+  document.getElementById('quoteAuthor').textContent = '— ' + citacao.autor;
+</script>
+</body>
+</html>
